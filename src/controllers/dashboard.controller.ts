@@ -11,7 +11,7 @@ export const getSummary: RequestHandler = async (_req, res, next) => {
     const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const salesBetween = (start: Date, end: Date) => Bill.aggregate([
-      { $match: { createdAt: { $gte: start, $lt: end } } },
+      { $match: { isActive: { $ne: false }, createdAt: { $gte: start, $lt: end } } },
       {
         $group: {
           _id: null,
@@ -73,7 +73,7 @@ export const getSalesTrend: RequestHandler = async (req, res, next) => {
     }
 
     const rows = await Bill.aggregate([
-      { $match: { createdAt: { $gte: start, $lte: now } } },
+      { $match: { isActive: { $ne: false }, createdAt: { $gte: start, $lte: now } } },
       {
         $group: {
           _id: unit === 'day'
@@ -103,6 +103,7 @@ export const getSalesTrend: RequestHandler = async (req, res, next) => {
 export const getCategorySales: RequestHandler = async (_req, res, next) => {
   try {
     const data = await Bill.aggregate([
+      { $match: { isActive: { $ne: false } } },
       { $unwind: '$items' },
       {
         $group: {

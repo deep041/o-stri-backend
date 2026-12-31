@@ -75,7 +75,7 @@ export const listBills: RequestHandler = async (req, res, next) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 10));
-    const filter: Record<string, any> = {};
+    const filter: Record<string, any> = { isActive: { $ne: false } };
 
     if (typeof req.query.search === 'string' && req.query.search.trim()) {
       const search = req.query.search.trim();
@@ -155,9 +155,9 @@ export const deleteBill: RequestHandler = async (req, res, next) => {
   try {
     const id = paramId(req);
     if (!Types.ObjectId.isValid(id)) throw httpError('Invalid ID format', 400);
-    const bill = await Bill.findByIdAndDelete(id);
+    const bill = await Bill.findByIdAndUpdate(id, { isActive: false }, { new: true });
     if (!bill) throw httpError('Bill not found', 404);
-    res.json({ success: true, data: null, message: 'Bill deleted' });
+    res.json({ success: true, data: bill, message: 'Invoice deactivated' });
   } catch (error) {
     next(error);
   }
